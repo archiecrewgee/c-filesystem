@@ -10,8 +10,6 @@ static bool compare_ascending_byte(void * l, void * r) {
     return *(uint8_t *)l > *(uint8_t *)r;
 }
 
-
-
 Vector_t * vector_init(size_t element_size) {
     Vector_t * v = malloc(sizeof(*v));
     if (!v || element_size == 0u) return NULL;

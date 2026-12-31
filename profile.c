@@ -39,14 +39,16 @@ void profile_vector() {
 void profile_filesystem() {
     printf("profile filesystem\n");
     printf("test [itterations] | average (ns) | max (ns) | min (ns)\n");
-    const uint32_t itterations = 100;
+    const uint32_t itterations = 1000;
 
     // bringup
     size_t size = 1024 * 1024;
     uint8_t * storage = calloc(size, sizeof(*storage));
     Filesystem_t * fs = filesystem_init(storage, size);
+    char test_data[] = "this is a lot of fun for everyone isn't it. I should probably vary the file size across tests.";
+    char file[] = "test_file.txt";
 
-    char * files[itterations];
+    char * directories[itterations], * files[itterations];
     Vector_t * v = vector_init(sizeof(char));
     char characters[] = { '/', '/', 'a', 'b', 'c' };
     for (uint32_t i = 0; i < itterations; i++) {
@@ -54,26 +56,38 @@ void profile_filesystem() {
         do  {
             r = random();
             char c = characters[r % sizeof(characters)];
-            vector_push_back(v, &c);
             if (c == '/') {
-                vector_push_back(v, &characters[3]);
+                vector_push_back(v, &characters[sizeof(characters) - 1]);
             }
+            vector_push_back(v, &c);
         } while (r % 10 != 0);
         vector_push_back(v, "\0");
 
-        files[i] = malloc(v->len);
+        directories[i] = malloc(v->len);
+        files[i] = malloc(v->len + sizeof(file) - 1u);
+        memcpy(directories[i], v->data, v->len);
         memcpy(files[i], v->data, v->len);
+        memcpy(&(files[i][v->len - 1]), file, sizeof(file));
         vector_clear(v);
     } 
+    vector_destroy(v);
 
     // profiling
     size_t i_file = 0;
-    profile("filesystem mkdir", filesystem_mkdir(fs, files[i_file++]), itterations);
+    profile("filesystem mkdir", filesystem_mkdir(fs, directories[i_file++]), itterations);
 
+    i_file = 0;
+    profile("filesystem add", filesystem_add(fs, files[i_file++], test_data, sizeof(test_data)), itterations);
+
+    i_file = 0;
+    FilesystemFile_t tmp;
+    profile("filesystem get", filesystem_get(fs, &tmp, files[i_file++]), itterations);
+
+    // filesystem_print(fs);
 
     // teardown
-    for (size_t i; i < itterations; i++) { free(files[i]); }
-
+    for (size_t i; i < itterations; i++) { free(directories[i]); free(files[i]); }
+    free(storage);
     filesystem_destroy(fs);
 }
 

@@ -58,7 +58,7 @@ FilesystemNode_t * filesystem_mkdir(Filesystem_t * fs, char * dir) {
         if (*c != '/' && *c != '\0') {
             vector_push_back(v, c);
         } else {
-            vector_push_back(v, '\0');
+            vector_push_back(v, "\0");
 
             // check if child exists
             FilesystemNode_t * child = filesystem_node_find_child(active_parent, v->data);
@@ -81,7 +81,7 @@ FilesystemNode_t * filesystem_mkdir(Filesystem_t * fs, char * dir) {
     return active_parent;   
 }
 
-void * filesystem_add(Filesystem_t * fs, char * file, uint8_t * src, size_t src_size) {
+void * filesystem_add(Filesystem_t * fs, char * file, uint8_t * src, size_t size) {
     // first: can it fit and where?
     // get all files
     Vector_t * files = vector_init(sizeof(FilesystemNode_t *));
@@ -108,7 +108,7 @@ void * filesystem_add(Filesystem_t * fs, char * file, uint8_t * src, size_t src_
 
         diff = end - start;
 
-        if (diff >= src_size) {
+        if (diff >= size) {
             offset = start;
             memory_available = true;
             break;
@@ -161,13 +161,13 @@ void * filesystem_add(Filesystem_t * fs, char * file, uint8_t * src, size_t src_
 
     // stop repeated file names 
     if (filesystem_node_find_child(parent, file_name->data)) {
-        printf("%s already exists at dir %s\n", file_name->data, dir_name->data);
+        // printf("%s already exists at dir %s\n", file_name->data, dir_name->data);
     } else {
         // add file to tree
-        filesystem_node_file_add(parent, file_name->data, offset, src_size);
+        filesystem_node_file_add(parent, file_name->data, offset, size);
         
         // copy data to memory
-        memcpy(fs->storage + offset, src, src_size);
+        memcpy(fs->storage + offset, src, size);
     }
 
     vector_destroy(file_name);
@@ -245,7 +245,7 @@ static FilesystemNode_t * filesystem_node_init(char * name, size_t offset, size_
     size_t name_len = string_len(name);
 
     FilesystemNode_t * node = malloc(sizeof(*node));
-    node->name = malloc(name_len);
+    node->name = calloc(1, name_len);
     memcpy(node->name, name, name_len);
     node->offset = offset;
     node->size = size;
