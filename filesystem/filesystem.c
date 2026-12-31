@@ -48,6 +48,8 @@ void filesystem_print(Filesystem_t * fs) {
 
 
 FilesystemNode_t * filesystem_mkdir(Filesystem_t * fs, char * dir) {
+    if (!fs || !dir) return NULL;
+    
     // itterate through and split up dir string by '/'
     FilesystemNode_t * active_parent = fs->root;
     Vector_t * v = vector_init(sizeof(char));
