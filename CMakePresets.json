@@ -1,0 +1,31 @@
+{
+    "version" : 2,
+    "cmakeMinimumRequired" : {
+        "major" : 3,
+        "minor" : 21,
+        "patch" : 0
+    },
+    "configurePresets" : [
+    {
+        "name" : "debug",
+        "hidden" : true,
+        "generator" : "Ninja",
+        "binaryDir" : "${sourceDir}/build/${presetName}",
+        "cacheVariables" : {
+            "CMAKE_BUILD_TYPE" : "Debug",
+            "EXECUTABLE_NAME" : "${presetName}",
+            "OUTPUT_DIRECTORY" : "${sourceDir}/build/${presetName}/bin"
+        }
+    },
+    {
+        "name" : "filesystem",
+        "inherits" : [ "debug" ]
+    }
+    ],
+    "buildPresets" : [
+    {
+        "name" : "filesystem",
+        "configurePreset": "filesystem"
+    }
+    ]
+}
