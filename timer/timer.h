@@ -23,7 +23,7 @@ do { \
         if (time[i] < min) min = time[i]; \
         if (time[i] > max) max = time[i]; \
     } \
-    printf("%s [%u] %.3fns | %.3fns | %.3fns |\n", name, itterations, sum / itterations, max, min); \
+    printf("%s [%u] | %.3f | %.3f | %.3f |\n", name, itterations, sum / itterations, max, min); \
 } while (false);
 
 typedef struct {
