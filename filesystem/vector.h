@@ -2,6 +2,7 @@
 #define _VECTOR_H_
 
 #include <stdlib.h>
+#include <stdbool.h>
 
 typedef struct {
     void * data;

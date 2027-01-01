@@ -117,7 +117,7 @@ void vector_bubble_sort(Vector_t * v, CompareFunction_t comparison_key) {
     bool ordered = false;
     for (size_t i = 0; i < v->len && ordered == false; i++) {
         ordered = true;
-        for (size_t left = i, right = i + 1; right < v->len - 1u; left++, right++) {
+        for (size_t left = 0u, right = 1u; right < v->len - i; left++, right++) {
             void * left_ptr = vector_at(v, left);
             void * right_ptr = vector_at(v, right);
             if (comparison_key(left_ptr, right_ptr)) {

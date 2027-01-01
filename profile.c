@@ -60,6 +60,9 @@ void profile_filesystem() {
                 vector_push_back(v, &characters[sizeof(characters) - 1]);
             }
             vector_push_back(v, &c);
+            if (c == '/') {
+                vector_push_back(v, &characters[sizeof(characters) - 1]);
+            }
         } while (r % 10 != 0);
         vector_push_back(v, "\0");
 

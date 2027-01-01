@@ -86,6 +86,7 @@ void * filesystem_add(Filesystem_t * fs, char * file, uint8_t * src, size_t size
     // get all files
     Vector_t * files = vector_init(sizeof(FilesystemNode_t *));
     filesystem_node_lst_files(fs->root, files);
+
     // order by offset - naive implementation
     // enforcing pages (e.g. 1024B) would allow 'small' binary array tracking full and empty memory locations
     // this is SIZE / 8 for byte page size 
@@ -261,6 +262,7 @@ static FilesystemNode_t * filesystem_node_init(char * name, size_t offset, size_
 static void filesystem_node_lst_files(FilesystemNode_t * node, Vector_t * dst) {
     // recursively find all files - DFS for simplicity of code and one array realloc-ing
     if (!node) return;
+
     if (is_file(node)) {
         vector_push_back(dst, &node);
         return;
