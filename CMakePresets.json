@@ -18,14 +18,29 @@
         }
     },
     {
-        "name" : "filesystem",
-        "inherits" : [ "debug" ]
+        "name" : "filesystem-profile",
+        "inherits" : [ "debug" ],
+        "cacheVariables": {
+            "CMAKE_BUILD_TYPE" : "Release",
+            "ENTRY" : "profile.c"
+        }
+    },
+    {
+        "name" : "filesystem-example",
+        "inherits" : [ "debug" ],
+        "cacheVariables": {
+            "ENTRY" : "example.c"
+        }
     }
     ],
     "buildPresets" : [
     {
-        "name" : "filesystem",
-        "configurePreset": "filesystem"
+        "name" : "filesystem-profile",
+        "configurePreset": "filesystem-profile"
+    },   
+    {
+        "name" : "filesystem-example",
+        "configurePreset": "filesystem-example"
     }
     ]
 }

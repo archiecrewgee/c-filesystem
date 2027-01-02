@@ -84,7 +84,7 @@ void profile_filesystem() {
     FilesystemFile_t tmp;
     profile("filesystem get", filesystem_get(fs, &tmp, files[i_file++]), itterations);
 
-    profile("filesystem find", filesystem_find_file(fs, &tmp, file), itterations);
+    profile("filesystem find file", filesystem_find_file(fs, &tmp, file), itterations);
 
     // filesystem_print(fs);
 

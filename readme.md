@@ -8,8 +8,8 @@ Docker is required to profile the filesystem functions
 
  - Build Docker contianer: `make docker-build`
  - Run Docker container: `make docker-activate`
- - Build filesystem profiler: `make build-filesystem`
- - Run filesystem profiler: `make run-filesystem`
+ - Build filesystem profiler: `make build-profile`
+ - Run filesystem profiler: `make run-profile`
 
 ## todo
  - build fileystem as lib for release

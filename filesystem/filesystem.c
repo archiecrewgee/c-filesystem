@@ -202,7 +202,7 @@ bool filesystem_get(Filesystem_t * fs, FilesystemFile_t * dst, char * path) {
 }
 
 bool filesystem_find_file(Filesystem_t * fs, FilesystemFile_t * dst, char * file) {
-    if (!file || !dst || !fs) return NULL;
+    if (!file || !dst || !fs) return false;
 
     // perform bfs to find first instance of file name
     Vector_t * next = vector_init(sizeof(FilesystemNode_t *));
@@ -211,12 +211,13 @@ bool filesystem_find_file(Filesystem_t * fs, FilesystemFile_t * dst, char * file
     while (next->len != 0) {
         vector_pop_front(next, &node);
         if (is_file(node)){
-            if (strcmp(file, node->name)) break;
+            if (!strcmp(file, node->name)) break;
         } else {
             for (size_t i = 0; i < node->children->len; i++) {
                 vector_push_back(next, vector_at(node->children, i));
             }
-        }        
+        }
+        node = NULL;
     }
     vector_destroy(next);
 
@@ -224,7 +225,10 @@ bool filesystem_find_file(Filesystem_t * fs, FilesystemFile_t * dst, char * file
 
     dst->src = fs->storage + node->offset;
     dst->size = node->size;
+    
+    return true;
 }
+
 bool filesystem_find_dir(Filesystem_t * fs, FilesystemNode_t * dst, char * dir) { 
     ; 
 }

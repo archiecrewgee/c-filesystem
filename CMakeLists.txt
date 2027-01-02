@@ -18,7 +18,7 @@ target_include_directories(${EXECUTABLE_NAME} PRIVATE timer)
 add_subdirectory(filesystem)
 
 target_sources(${EXECUTABLE_NAME} PRIVATE
-    profile.c
+    ${ENTRY}
 )
 
 
