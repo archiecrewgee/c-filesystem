@@ -18,6 +18,8 @@ static bool compare_offset_ascending(void * l, void * r);
 static bool is_file(FilesystemNode_t * node);
 static bool is_dir(FilesystemNode_t * node);
 static size_t string_len(char * string);
+static uint64_t hash_djb2(char * string);
+static bool node_is_named(FilesystemNode_t * node, char * name);
 
 /* public function definition */
 Filesystem_t * filesystem_init(void * memory, size_t size) {
@@ -211,7 +213,7 @@ bool filesystem_find_file(Filesystem_t * fs, FilesystemFile_t * dst, char * file
     while (next->len != 0) {
         vector_pop_front(next, &node);
         if (is_file(node)){
-            if (!strcmp(file, node->name)) break;
+            if (node_is_named(node, file)) break;
         } else {
             for (size_t i = 0; i < node->children->len; i++) {
                 vector_push_back(next, vector_at(node->children, i));
@@ -239,7 +241,7 @@ bool filesystem_find_dir(Filesystem_t * fs, FilesystemNode_t * dst, char * dir) 
     while (next->len != 0) {
         vector_pop_front(next, &node);
         if (is_dir(node)) {
-            if (!strcmp(dir, node->name)) break;
+            if (node_is_named(node, dir)) break;
 
             for (size_t i = 0; i < node->children->len; i++) {
                 vector_push_back(next, vector_at(node->children, i));
@@ -295,6 +297,7 @@ static FilesystemNode_t * filesystem_node_init(char * name, size_t offset, size_
     FilesystemNode_t * node = malloc(sizeof(*node));
     node->name = calloc(1, name_len);
     memcpy(node->name, name, name_len);
+    node->key = hash_djb2(name);
     node->offset = offset;
     node->size = size;
     if (file) {
@@ -392,7 +395,7 @@ static size_t string_len(char * string) {
 static FilesystemNode_t * filesystem_node_find_child(FilesystemNode_t * node, char * name) {
     for (size_t i = 0; i < node->children->len; i++) {
         FilesystemNode_t * child = *((FilesystemNode_t **) vector_at(node->children, i));
-        if (!strcmp(name, child->name)) {
+        if (node_is_named(child, name)) {
             return child;
         }
     }
@@ -410,4 +413,24 @@ static void split_path(Vector_t * dst, char * path) {
             vector_push_back(dst, c);
         }
     }
+}
+
+static uint64_t hash_djb2(char * string) {
+    uint64_t hash = 5381;
+    char * c = string;
+    while (*c) {
+        hash = ((hash << 5) + hash) + *c;
+        c++;
+    }
+    return hash;
+}
+
+
+static bool node_is_named(FilesystemNode_t * node, char * name) {
+    if (node->key == hash_djb2(name)) {
+        if (!strcmp(node->name, name)) {
+            return true;
+        }
+    }
+    return false;
 }

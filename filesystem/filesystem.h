@@ -8,6 +8,7 @@
 
 typedef struct {
     char * name;
+    uint64_t key;
     size_t offset;
     size_t size;
 
