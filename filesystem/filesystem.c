@@ -270,6 +270,7 @@ static FilesystemNode_t * filesystem_node_file_add(FilesystemNode_t * node, char
 
     // create file node
     FilesystemNode_t * file = filesystem_node_init(name, offset, size, true);
+    if (!file) return NULL;
 
     // add file to parent directory
     vector_push_back(node->children, &file);
@@ -279,6 +280,7 @@ static FilesystemNode_t * filesystem_node_file_add(FilesystemNode_t * node, char
 
 static FilesystemNode_t * filesystem_node_dir_add(FilesystemNode_t * node, char * name) {
     FilesystemNode_t * dir = filesystem_node_init(name, 0u, 0u, false);
+    if (!dir) return NULL;
 
     // if node == NULL then dir is root
     if (node) {
@@ -295,7 +297,14 @@ static FilesystemNode_t * filesystem_node_init(char * name, size_t offset, size_
     size_t name_len = string_len(name);
 
     FilesystemNode_t * node = malloc(sizeof(*node));
+    if (!node) return NULL;
+    
     node->name = calloc(1, name_len);
+    if (!node->name) {
+        free(node);
+        return NULL;
+    }
+    
     memcpy(node->name, name, name_len);
     node->key = hash_djb2(name);
     node->offset = offset;
@@ -304,6 +313,11 @@ static FilesystemNode_t * filesystem_node_init(char * name, size_t offset, size_
         node->children = NULL; // no children is used to indicate node is file
     } else {
         node->children = vector_init(sizeof(node));   // each element is ptr to filesystem node
+        if (!node->children) {
+            free(node->name);
+            free(node);
+            return NULL;
+        }
     }
 
     return node;
