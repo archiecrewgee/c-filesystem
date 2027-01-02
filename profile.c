@@ -60,17 +60,15 @@ void profile_filesystem() {
                 vector_push_back(v, &characters[sizeof(characters) - 1]);
             }
             vector_push_back(v, &c);
-            if (c == '/') {
-                vector_push_back(v, &characters[sizeof(characters) - 1]);
-            }
         } while (r % 10 != 0);
+        if (*((char *) vector_at(v, v->len - 1)) == '/') vector_push_back(v, "h");
         vector_push_back(v, "\0");
 
         directories[i] = malloc(v->len);
-        files[i] = malloc(v->len + sizeof(file) - 1u);
+        files[i] = malloc(v->len + sizeof(file) - 2u);
         memcpy(directories[i], v->data, v->len);
         memcpy(files[i], v->data, v->len);
-        memcpy(&(files[i][v->len - 1]), file, sizeof(file));
+        memcpy(&(files[i][v->len - 2]), file, sizeof(file));
         vector_clear(v);
     } 
     vector_destroy(v);
@@ -85,6 +83,8 @@ void profile_filesystem() {
     i_file = 0;
     FilesystemFile_t tmp;
     profile("filesystem get", filesystem_get(fs, &tmp, files[i_file++]), itterations);
+
+    profile("filesystem find", filesystem_find_file(fs, &tmp, file), itterations);
 
     // filesystem_print(fs);
 

@@ -60,7 +60,7 @@ FilesystemNode_t * filesystem_mkdir(Filesystem_t * fs, char * dir);
 void * filesystem_add(Filesystem_t * fs, char * file, uint8_t * src, size_t size);
 bool filesystem_get(Filesystem_t * fs, FilesystemFile_t * dst, char * path);
 bool filesystem_find_file(Filesystem_t * fs, FilesystemFile_t * dst, char * file);
-bool filesystem_find_dir(Filesystem_t * fs, FilesystemFile_t * dst, char * dir);
+bool filesystem_find_dir(Filesystem_t * fs, FilesystemNode_t * dst, char * dir);
 
 
 #endif
