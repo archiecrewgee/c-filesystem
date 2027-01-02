@@ -230,7 +230,30 @@ bool filesystem_find_file(Filesystem_t * fs, FilesystemFile_t * dst, char * file
 }
 
 bool filesystem_find_dir(Filesystem_t * fs, FilesystemNode_t * dst, char * dir) { 
-    ; 
+    if (!dir || !dst || !fs) return false;
+
+    // perform bfs to find first instance of directory name
+    Vector_t * next = vector_init(sizeof(FilesystemNode_t *));
+    FilesystemNode_t * node = NULL;
+    vector_push_back(next, &fs->root);
+    while (next->len != 0) {
+        vector_pop_front(next, &node);
+        if (is_dir(node)) {
+            if (!strcmp(dir, node->name)) break;
+
+            for (size_t i = 0; i < node->children->len; i++) {
+                vector_push_back(next, vector_at(node->children, i));
+            }
+        }
+        node = NULL;
+    }
+    vector_destroy(next);
+
+    if (!node) return false;
+
+    memcpy(dst, node, sizeof(*node));
+    
+    return true;
 }
 
 /* private function definition */

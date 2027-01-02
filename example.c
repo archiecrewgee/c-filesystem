@@ -28,16 +28,20 @@ int main() {
     filesystem_print(fs);
 
 
-    printf("-------- file fetch functions --------\n");
+    printf("-------- fetch functions --------\n");
     FilesystemFile_t * file = malloc(sizeof(*file));
+    FilesystemNode_t * dir = malloc(sizeof(*dir));
     bool exists = false; 
+
+    printf("get\n");
     exists = filesystem_get(fs, file, "readme.txt");
-    printf("[%u] found of size %u: %s\n", exists, file->size, file->src);
-    exists = filesystem_get(fs, file, "this doesnt exist");
     printf("[%u] found of size %u: %s\n", exists, file->size, file->src);
     exists = filesystem_get(fs, file, "citroen/c-series.txt");
     printf("[%u] found of size %u: %s\n", exists, file->size, file->src);
+    exists = filesystem_get(fs, file, "this doesnt exist");
+    printf("[%u] found of size %u: %s\n", exists, file->size, file->src);
     
+    printf("find file\n");
     exists = filesystem_find_file(fs, file, "readme.txt");
     printf("[%u] found of size %u: %s\n", exists, file->size, file->src);
     exists = filesystem_find_file(fs, file, "c-series.txt");
@@ -47,11 +51,20 @@ int main() {
     exists = filesystem_find_file(fs, file, "this doesnt exist");
     printf("[%u] found of size %u: %s\n", exists, file->size, file->src);
     
-    
+    printf("find dir\n");
+    exists = filesystem_find_dir(fs, dir, "ford");
+    printf("[%u] found of size %u: %s\n", exists, file->size, file->src);
+    exists = filesystem_find_dir(fs, dir, "c");
+    printf("[%u] found of size %u: %s\n", exists, file->size, file->src);
+    exists = filesystem_find_dir(fs, dir, "c1");
+    printf("[%u] found of size %u: %s\n", exists, file->size, file->src);
+    exists = filesystem_find_dir(fs, dir, "this doesnt exist");
+    printf("[%u] found of size %u: %s\n", exists, file->size, file->src);
     
     
     /* teardown */
     free(file);
+    free(dir);
     filesystem_destroy(fs);
 
     return 0;

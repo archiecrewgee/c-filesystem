@@ -25,7 +25,7 @@ do { \
     } \
     free(time); \
     timer_destroy(T); \
-    printf("%s [%u] | %.3f | %.3f | %.3f |\n", name, itterations, sum / itterations, max, min); \
+    printf("| %s | %u | %.3f | %.3f | %.3f |\n", name, itterations, sum / itterations, max, min); \
 } while (false);
 
 typedef struct {

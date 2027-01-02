@@ -7,10 +7,10 @@
 #include "filesystem/filesystem.h"
 
 void profile_vector() {
-    printf("profile vector\n");
-    printf("test [itterations] | average (ns) | max (ns) | min (ns)\n");
-    // const uint32_t itterations = 100000;
-    const uint32_t itterations = 100;
+    printf("\n## Vector Functions Profile\n");
+    printf("| test | itterations | average (ns) | max (ns) | min (ns) |\n");
+    printf("|------|-------------|--------------|----------|----------|\n");
+    const uint32_t itterations = 10000;
 
     // bringup
     Vector_t * v = vector_init(sizeof(void *));
@@ -37,9 +37,10 @@ void profile_vector() {
 
 
 void profile_filesystem() {
-    printf("profile filesystem\n");
-    printf("test [itterations] | average (ns) | max (ns) | min (ns)\n");
-    const uint32_t itterations = 1000;
+    printf("\n## Filesystem Functions Profile\n");
+    printf("| test | itterations | average (ns) | max (ns) | min (ns) |\n");
+    printf("|------|-------------|--------------|----------|----------|\n");
+    const uint32_t itterations = 2000;
 
     // bringup
     size_t size = 1024 * 1024;
@@ -82,9 +83,24 @@ void profile_filesystem() {
 
     i_file = 0;
     FilesystemFile_t tmp;
+    FilesystemNode_t * tmp_dir = fs->root, * target_dir = NULL;
+    // find a valid dir (lowest depth)
+    while (!target_dir) {
+        FilesystemNode_t * child = *((FilesystemNode_t **) vector_at(tmp_dir->children, 0));            
+        if (child->children && child->children->len > 1) {
+            tmp_dir = child;
+        } else {
+            target_dir = tmp_dir;
+        }
+    }
+
     profile("filesystem get", filesystem_get(fs, &tmp, files[i_file++]), itterations);
 
     profile("filesystem find file", filesystem_find_file(fs, &tmp, file), itterations);
+    profile("filesystem find file [doesn't exist]", filesystem_find_file(fs, &tmp, "worst case doesnt exist"), itterations);
+
+    profile("filesystem find dir", filesystem_find_dir(fs, tmp_dir, target_dir->name), itterations);
+    profile("filesystem find dir [doesn't exist]", filesystem_find_dir(fs, tmp_dir, "worst case doesnt exist"), itterations);
 
     // filesystem_print(fs);
 
